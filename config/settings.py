@@ -1,7 +1,8 @@
 from pydantic_settings import BaseSettings
 from config.secrets import (
     get_secret, get_groq_api_key, get_ollama_url,
-    get_pexels_key, get_pixabay_key
+    get_pexels_key, get_pixabay_key, get_gemini_api_key,
+    get_openai_service_account_key
 )
 
 class AppSettings(BaseSettings):
@@ -27,6 +28,8 @@ class ApiKeySettings(BaseSettings):
     # LLM Providers
     GROQ_API_KEY: str = ""  # https://console.groq.com - via GitHub Secrets
     OLLAMA_API_URL: str = "http://localhost:11434"  # Local Ollama instance
+    GEMINI_API_KEY: str = ""  # Google Gemini API - via GitHub Secrets
+    OPENAI_SERVICE_ACCOUNT_API_KEY: str = ""  # OpenAI Service Account - via GitHub Secrets
     
     # Video Sources
     PEXELS_API_KEY: str = ""  # Via GitHub Secrets
@@ -48,6 +51,10 @@ class ApiKeySettings(BaseSettings):
             self.PEXELS_API_KEY = get_pexels_key()
         if not self.PIXABAY_API_KEY:
             self.PIXABAY_API_KEY = get_pixabay_key()
+        if not self.GEMINI_API_KEY:
+            self.GEMINI_API_KEY = get_gemini_api_key()
+        if not self.OPENAI_SERVICE_ACCOUNT_API_KEY:
+            self.OPENAI_SERVICE_ACCOUNT_API_KEY = get_openai_service_account_key()
 
 class WhisperSettings(BaseSettings):
     """Settings for the Faster Whisper subtitle provider."""

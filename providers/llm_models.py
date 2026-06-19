@@ -40,3 +40,11 @@ class Metadata(BaseModel):
     keywords: Keywords
     caption: Caption
     hashtags: Hashtags
+
+class ScriptAndKeywords(BaseModel):
+    model_config = ConfigDict(strict=True)
+    """
+    Represents a combined response with script and keywords for efficient single-call generation.
+    """
+    script: str = Field(..., description="The full script text as a single string.")
+    search_keywords: List[str] = Field(..., description="A list of keywords for video sourcing.")

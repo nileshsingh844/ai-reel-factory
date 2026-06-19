@@ -3,7 +3,6 @@
 import os
 from pathlib import Path
 from nicegui import ui
-from .dashboard import setup_dashboard
 from .utils import add_global_styles
 
 # Path to the directory where reels are stored
@@ -13,15 +12,11 @@ REELS_DIR = Path(os.environ.get("REEL_PROJECT_STORAGE_HOT", "/home/nilesh/Deskto
 def setup_ui():
     """Setup the NiceGUI application."""
     
-    # Add global styles
-    add_global_styles()
-    
-    # Setup dashboard
-    setup_dashboard()
-    
     # Redirect root to projects page
     @ui.page('/')
     def index():
+        # Add styles on first page load
+        add_global_styles()
         ui.navigate.to('/projects')
 
 # This will be called from main.py

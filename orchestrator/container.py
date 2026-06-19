@@ -7,6 +7,8 @@ from providers.llm_provider import (
     GeminiProvider,
     DeepSeekProvider,
 )
+from providers.groq_provider import GroqProvider
+from providers.ollama_provider import OllamaProvider
 
 from providers.video_sourcing_provider import (
     BaseVideoSourcingProvider,
@@ -44,6 +46,8 @@ class Container(containers.DeclarativeContainer):
         openai=providers.Factory(OpenAIProvider, api_settings=config.provided.api_keys),
         gemini=providers.Factory(GeminiProvider, api_settings=config.provided.api_keys),
         deepseek=providers.Factory(DeepSeekProvider, api_settings=config.provided.api_keys),
+        groq=providers.Factory(GroqProvider, api_key=config.provided.api_keys.GROQ_API_KEY),
+        ollama=providers.Factory(OllamaProvider, api_url=config.provided.api_keys.OLLAMA_API_URL),
     )
 
     # Video Sourcing Provider Factory

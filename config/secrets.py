@@ -52,5 +52,19 @@ def get_pixabay_key() -> str:
         key = get_secret("PIXABAY_API_KEY", "")
     return key
 
+def get_gemini_api_key() -> str:
+    """Get Gemini API key from environment."""
+    key = get_secret("API_GEMINI_API_KEY", "")
+    if not key:
+        key = get_secret("GEMINI_API_KEY", "")
+    return key
+
+def get_openai_service_account_key() -> str:
+    """Get OpenAI Service Account API key from environment."""
+    key = get_secret("API_OPENAI_SERVICE_ACCOUNT_API_KEY", "")
+    if not key:
+        key = get_secret("OPENAI_SERVICE_ACCOUNT_API_KEY", "")
+    return key
+
 # Load .env file at module import time for local development
 load_env_file()

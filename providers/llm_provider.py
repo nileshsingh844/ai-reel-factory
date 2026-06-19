@@ -7,7 +7,7 @@ from pydantic import BaseModel
 import json
 
 from config.settings import ApiKeySettings
-from .llm_models import Script, Keywords, Caption, Hashtags, Metadata
+from .llm_models import Script, Keywords, Caption, Hashtags, Metadata, ScriptAndKeywords
 
 logger = logging.getLogger(__name__)
 
@@ -85,6 +85,11 @@ class BaseLLMProvider(ABC):
     async def generate_hashtags(self, script_text: str) -> Hashtags:
         pass
 
+    @abstractmethod
+    async def generate_script_and_keywords(self, topic: str, style: str) -> ScriptAndKeywords:
+        """Generate both script and keywords in a single API call for efficiency."""
+        pass
+
     async def generate_metadata(self, topic: str) -> Metadata:
         """
         Generates all metadata for a given topic in a single pass.
@@ -113,8 +118,10 @@ class OpenAIProvider(BaseLLMProvider):
 
     async def _call_openai(self, prompt: str, response_model: Type[BaseModel]) -> BaseModel:
         url = "https://api.openai.com/v1/chat/completions"
+        # Use service account key if available, otherwise fall back to regular API key
+        api_key = self.api_settings.OPENAI_SERVICE_ACCOUNT_API_KEY or self.api_settings.OPENAI_API_KEY
         headers = {
-            "Authorization": f"Bearer {self.api_settings.OPENAI_API_KEY}",
+            "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json"
         }
         data = {
@@ -140,19 +147,88 @@ class OpenAIProvider(BaseLLMProvider):
         prompt = self._get_prompt(task="generate hashtags", topic=script_text, output_model=Hashtags)
         return await self._call_openai(prompt, Hashtags)
 
+    async def generate_script_and_keywords(self, topic: str, style: str) -> ScriptAndKeywords:
+        """Generate both script and keywords in a single API call for efficiency."""
+        prompt = f"""
+        You are an expert content creator for social media.
+        Your task is to generate a script and search keywords for a reel about '{topic}' in a '{style}' style.
+        
+        Please provide the output in a JSON format that strictly adheres to the following schema.
+        Do not include any other text, explanations, or markdown formatting.
+        The JSON object must be the only thing you output.
+
+        JSON Schema:
+        {{
+            "script": "The full script text as a single string, suitable for a {style} style reel.",
+            "search_keywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5"]
+        }}
+        """
+        return await self._call_openai(prompt, ScriptAndKeywords)
+
 # Placeholder implementations for other providers
 class GeminiProvider(BaseLLMProvider):
+    """Concrete implementation for Google's Gemini API."""
+    
     def _extract_content(self, response_data: dict) -> str:
-        # This will need to be adapted to the Gemini API response structure
-        return "Not Implemented"
+        # Extract content from Gemini API response structure
+        # Gemini typically returns: { "candidates": [ { "content": { "parts": [ { "text": "..." } ] } } ] }
+        try:
+            return response_data['candidates'][0]['content']['parts'][0]['text']
+        except (KeyError, IndexError) as e:
+            logger.error(f"Failed to extract content from Gemini response: {e}")
+            raise
+
+    async def _call_gemini(self, prompt: str, response_model: Type[BaseModel]) -> BaseModel:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key={self.api_settings.GEMINI_API_KEY}"
+        headers = {
+            "Content-Type": "application/json"
+        }
+        data = {
+            "contents": [{
+                "parts": [{"text": prompt}]
+            }],
+            "generationConfig": {
+                "temperature": 0.7,
+                "topK": 1,
+                "topP": 1,
+                "maxOutputTokens": 2048,
+            }
+        }
+        return await self._make_request(url, headers, data, response_model)
+
     async def generate_script(self, topic: str) -> Script:
-        raise NotImplementedError
+        prompt = self._get_prompt(task="generate a script", topic=topic, output_model=Script)
+        return await self._call_gemini(prompt, Script)
+
     async def generate_keywords(self, script_text: str) -> Keywords:
-        raise NotImplementedError
+        prompt = self._get_prompt(task="extract keywords", topic=script_text, output_model=Keywords)
+        return await self._call_gemini(prompt, Keywords)
+
     async def generate_caption(self, script_text: str) -> Caption:
-        raise NotImplementedError
+        prompt = self._get_prompt(task="generate a caption", topic=script_text, output_model=Caption)
+        return await self._call_gemini(prompt, Caption)
+
     async def generate_hashtags(self, script_text: str) -> Hashtags:
-        raise NotImplementedError
+        prompt = self._get_prompt(task="generate hashtags", topic=script_text, output_model=Hashtags)
+        return await self._call_gemini(prompt, Hashtags)
+
+    async def generate_script_and_keywords(self, topic: str, style: str) -> ScriptAndKeywords:
+        """Generate both script and keywords in a single API call for efficiency."""
+        prompt = f"""
+        You are an expert content creator for social media.
+        Your task is to generate a script and search keywords for a reel about '{topic}' in a '{style}' style.
+        
+        Please provide the output in a JSON format that strictly adheres to the following schema.
+        Do not include any other text, explanations, or markdown formatting.
+        The JSON object must be the only thing you output.
+
+        JSON Schema:
+        {{
+            "script": "The full script text as a single string, suitable for a {style} style reel.",
+            "search_keywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5"]
+        }}
+        """
+        return await self._call_gemini(prompt, ScriptAndKeywords)
 
 class DeepSeekProvider(BaseLLMProvider):
     def _extract_content(self, response_data: dict) -> str:
@@ -165,4 +241,6 @@ class DeepSeekProvider(BaseLLMProvider):
     async def generate_caption(self, script_text: str) -> Caption:
         raise NotImplementedError
     async def generate_hashtags(self, script_text: str) -> Hashtags:
+        raise NotImplementedError
+    async def generate_script_and_keywords(self, topic: str, style: str) -> ScriptAndKeywords:
         raise NotImplementedError
