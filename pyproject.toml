@@ -1,0 +1,80 @@
+[tool.poetry]
+name = "ai-reel-factory"
+version = "0.1.0"
+description = "An AI-powered automated reel generation factory."
+authors = ["Your Name <you@example.com>"]
+readme = "README.md"
+packages = [{include = "app"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.111.0"
+uvicorn = {extras = ["standard"], version = "^0.30.1"}
+pydantic-settings = "^2.3.4"
+dependency-injector = "^4.41.0"
+Jinja2 = "^3.1.4"
+sqlalchemy = "^2.0.31"
+aio-pika = "^9.4.0"
+aioboto3 = "^12.5.0"
+aiofiles = "^23.2.1"
+httpx = "^0.27.0"
+edge-tts = "^6.1.10"
+piper-tts = "^1.2.0"
+faster-whisper = "^1.0.3"
+tqdm = "^4.66.4"
+tenacity = "^9.1.4"
+
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.2.2"
+ruff = "^0.5.0"
+uv = "^0.2.1"
+
+[tool.ruff]
+# Enable Pyflakes `F` and a subset of the pycodestyle `E`  codes by default.
+# https://docs.astral.sh/ruff/rules/
+select = ["E", "F", "I"]
+ignore = []
+
+# Allow autofix for all enabled rules (when `--fix`) is used.
+fixable = ["A", "B", "C", "D", "E", "F", "G", "I", "N", "Q", "S", "T", "W", "ANN", "ARG", "BLE", "COM", "DJ", "DTZ", "EM", "ERA", "EXE", "FBT", "ICN", "INP", "ISC", "NPY", "PD", "PGH", "PIE", "PL", "PT", "PTH", "PYI", "RET", "RSE", "RUF", "SIM", "SLF", "TCH", "TID", "TRY", "UP", "YTT"]
+unfixable = []
+
+line-length = 88
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "venv",
+]
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+# Note: To use the 'uv' installer with Poetry, run the following command once:
+# poetry config virtualenvs.installer uv

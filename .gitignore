@@ -1,0 +1,86 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.sublime-project
+.sublime-workspace
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+.tmp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project specific
+output/
+downloads/
+reel_factory.db
+reel_factory.db-journal
+
+# Keep examples but not local .env
+.env
+.env.local
+.env.*.local
+
+# Node modules (if frontend added later)
+node_modules/
+npm-debug.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Keep documentation and config examples
+!.env.example
+!.github/
